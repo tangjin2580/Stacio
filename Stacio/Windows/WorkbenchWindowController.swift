@@ -4151,6 +4151,7 @@ public final class WorkbenchWindowController: NSWindowController, NSWindowDelega
                     let result = Result {
                         try managerBox.value.start(request: requestBox.value)
                     }
+                    let pane = pane
                     DispatchQueue.main.async {
                         guard let pane else {
                             if case let .success(runtimeStatus) = result {
