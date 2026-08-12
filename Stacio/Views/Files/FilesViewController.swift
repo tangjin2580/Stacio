@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public struct RemoteFileSelection: Equatable, Sendable {
     public let path: String

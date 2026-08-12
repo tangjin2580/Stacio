@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public enum SessionSidebarRemovedProtocolError: LocalizedError, Equatable {
     case ftp

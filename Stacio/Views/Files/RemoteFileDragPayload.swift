@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 enum RemoteFileDragPayload {
     static let pasteboardType = NSPasteboard.PasteboardType("cn.stacio.remote-file-selection")

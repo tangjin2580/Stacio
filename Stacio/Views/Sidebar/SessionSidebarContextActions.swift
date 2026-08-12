@@ -1,7 +1,7 @@
 import AppKit
 import Darwin
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public struct SessionSidebarPingResult: Equatable {
     public let host: String

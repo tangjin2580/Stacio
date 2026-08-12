@@ -1,7 +1,7 @@
 import AppKit
 import Network
 import StacioAgentBridge
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 private struct PendingAgentTaskContinuation {
     let question: String

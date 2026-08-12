@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import StacioAgentBridge
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 import UniformTypeIdentifiers
 
 public protocol RemoteFilesBridging {

@@ -1,5 +1,5 @@
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 protocol BLEConsoleTerminalRuntimeManaging: AnyObject {
     func openExternalTerminalRuntime(

@@ -1,6 +1,6 @@
 import AppKit
 import StacioAgentBridge
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public protocol TerminalMacroStoring {
     func listMacros() throws -> [TerminalMacroRecord]

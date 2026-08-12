@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 import SwiftTerm
 
 public enum TerminalThemePreference: String, Equatable {

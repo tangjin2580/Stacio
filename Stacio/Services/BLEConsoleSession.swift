@@ -1,5 +1,5 @@
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 enum BLEConsoleSessionState: Equatable, Sendable {
     case idle

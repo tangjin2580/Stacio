@@ -1,5 +1,5 @@
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public final class RemoteTerminalPathCompletionProvider: TerminalPathCompletionProviding {
     public var onCandidatesUpdated: (() -> Void)?

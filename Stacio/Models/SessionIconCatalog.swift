@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 enum SessionIconGroup: String, CaseIterable {
     case operatingSystem

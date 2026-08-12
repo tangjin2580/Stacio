@@ -1,6 +1,6 @@
 import AppKit
 import StacioAgentBridge
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 import UniformTypeIdentifiers
 
 @MainActor

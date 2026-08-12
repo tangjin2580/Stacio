@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 /// A validated, user-selected GATT mapping for a device that is not in the
 /// built-in BTerm profile catalog.
