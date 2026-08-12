@@ -1526,11 +1526,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
 
     public override init() {
         let updateController = SparkleUpdateController.shared
-        let licenseStore = LicenseKeychainStore()
-        let licenseService = LicenseService(store: licenseStore)
-        let licenseSnapshot = LicenseAuthorizationSnapshot.shared
-        let featureAccess = LocalLicenseFeatureAccessProvider()
-        let productOpsConfiguration = ProductOpsConfigurationStore().load()
+        // Stacio ships fully unlocked; feature access is provided by the unrestricted provider,
+        // so no license store, service, revalidator, network monitor or trust anchors are wired up.
+        let featureAccess = UnrestrictedLicenseFeatureAccessProvider()
         workbenchWindowControllerFactory = {
             WorkbenchWindowController(
                 workspaceViewController: WorkspaceViewController(),
@@ -1545,9 +1543,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
                 contextProvider: {
                     FeedbackDiagnosticContext.current(
                         configuration: configuration,
-                        licenseStatusProvider: {
-                            licenseSnapshot.currentState()?.status ?? .inactive
-                        }
+                        licenseStatusProvider: { .active }
                     )
                 }
             )
@@ -1556,30 +1552,17 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         sparkleUpdateChecker = updateController
         installedUpdateReleaseNotesStore = InstalledUpdateReleaseNotesStore()
         installedUpdateReleaseNotesPresenter = AppKitInstalledUpdateReleaseNotesPresenter()
-        licenseRevalidator = LicenseRevalidationCoordinator(
-            store: licenseStore,
-            service: licenseService,
-            onlineValidator: LicenseOnlineValidationService(configuration: productOpsConfiguration),
-            offlineStatusRefresher: OfflineLicenseStatusService(configuration: productOpsConfiguration),
-            contextProvider: {
-                LicenseRevalidationContext(
-                    appVersion: StacioAppMetadata.displayVersion,
-                    buildNumber: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "dev",
-                    anonymousDeviceID: AnonymousDeviceIdentifierStore.shared.deviceID()
-                )
-            }
-        )
-        licenseNetworkMonitor = NWPathLicenseNetworkMonitor()
         appLog = StacioLogStore.shared
         diagnosticLogRecorder = FeedbackDiagnosticLogStore.shared
         licenseAccess = featureAccess
-        licenseStateProvider = { licenseSnapshot.currentState() ?? LicenseState() }
-        shouldShowFreePlanNotice = true
+        licenseRevalidator = nil
+        licenseNetworkMonitor = nil
+        licenseStateProvider = { LicenseState() }
+        shouldShowFreePlanNotice = false
         hasValidLicense = { true }
         freePlanNoticeWindowControllerFactory = { FreePlanNoticeWindowController() }
-        loadPersistedLicenseForFreePlanNotice = true
+        loadPersistedLicenseForFreePlanNotice = false
         super.init()
-        observeLicenseAuthorizationSnapshot()
     }
 
     convenience init(factory: @escaping () -> WorkbenchWindowShowing) {
@@ -1743,10 +1726,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         workbenchWindowController = controller
         startAgentBridgeServerIfNeeded()
         NSApplication.shared.activate(ignoringOtherApps: true)
-        showFreePlanNoticeIfNeeded()
         scheduleWorkbenchVisibilityRepair()
         presentInstalledUpdateReleaseNotesIfNeeded()
-        startLicenseRevalidation()
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
@@ -1766,24 +1747,11 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
     }
 
     private func observeLicenseAuthorizationSnapshot() {
-        licenseAuthorizationObserver = NotificationCenter.default.addObserver(
-            forName: .stacioLicenseAuthorizationDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard notification.object is LicenseAuthorizationSnapshot else { return }
-            MainActor.assumeIsolated {
-                self?.startLicenseRevalidation()
-            }
-        }
+        // License revalidation is disabled; Stacio is fully unlocked.
     }
 
     private func startLicenseRevalidation() {
-        guard licenseRevalidator != nil else { return }
-        scheduleLicenseRenewalTimer()
-        guard licenseStateProvider().expiresAt != nil else { return }
-        startLicenseNetworkMonitoringIfNeeded()
-        scheduleLicenseRevalidation(afterNetworkRestore: false)
+        // License revalidation is disabled; Stacio is fully unlocked.
     }
 
     private func startLicenseNetworkMonitoringIfNeeded() {
@@ -1991,44 +1959,11 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
     }
 
     private func showFreePlanNoticeIfNeeded() {
-        guard shouldShowFreePlanNotice,
-              didEvaluateFreePlanNotice == false,
-              freePlanNoticeEligibilityTask == nil
-        else {
-            return
-        }
-
-        if loadPersistedLicenseForFreePlanNotice {
-            freePlanNoticeEligibilityTask = Task { [weak self] in
-                let result = await Task.detached(priority: .utility) {
-                    do {
-                        return (state: try LicenseKeychainStore().load(), didLoad: true)
-                    } catch {
-                        return (state: Optional<LicenseState>.none, didLoad: false)
-                    }
-                }.value
-                guard let self, Task.isCancelled == false else { return }
-                freePlanNoticeEligibilityTask = nil
-                didEvaluateFreePlanNotice = true
-                // A transient vault read failure must never be presented as lost authorization.
-                guard result.didLoad,
-                      Self.hasProfessionalAuthorization(result.state) == false
-                else {
-                    return
-                }
-                presentFreePlanNotice()
-            }
-            return
-        }
-
-        didEvaluateFreePlanNotice = true
-        guard hasValidLicense() == false else { return }
-        presentFreePlanNotice()
+        // Stacio is fully unlocked; the free-plan notice is never shown.
     }
 
     private nonisolated static func hasProfessionalAuthorization(_ state: LicenseState?) -> Bool {
-        guard let state else { return false }
-        return StacioLicensedFeature.allCases.contains { state.enables($0) }
+        true
     }
 
     private func presentFreePlanNotice() {
@@ -2040,16 +1975,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
 
     @objc
     public func showLicenseWindow(_ sender: Any?) {
-        if licenseWindowController?.window?.isVisible != true {
-            licenseWindowController = LicenseWindowController(
-                configuration: ProductOpsConfigurationStore().load(),
-                persistedStateProvider: {
-                    LicenseAuthorizationSnapshot.shared.currentState() ?? LicenseState()
-                }
-            )
-        }
-        licenseWindowController?.showWindow(sender)
-        licenseWindowController?.window?.makeKeyAndOrderFront(sender)
+        // License management UI is disabled; Stacio is fully unlocked.
     }
 
     @objc

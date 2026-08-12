@@ -207,36 +207,14 @@ public struct LocalLicenseFeatureAccessProvider: LicenseFeatureAccessProviding {
     }
 
     public func isEnabled(_ feature: StacioLicensedFeature) -> Bool {
-        guard let state = snapshot.currentState() else { return false }
-        return state.enables(feature, at: nowProvider())
+        // Stacio ships fully unlocked; feature access is always granted.
+        true
     }
 }
 
 public extension LicenseState {
     func enables(_ feature: StacioLicensedFeature, at now: Date = Date()) -> Bool {
-        let formallyLicensedStatuses: Set<LicenseStatus> = [
-            .active,
-            .offlineActive,
-            .offlineGrace,
-            .networkUnavailable
-        ]
-        guard formallyLicensedStatuses.contains(status) else { return false }
-        guard let expiresAt, expiresAt > now else { return false }
-
-        let normalizedPlan = plan.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let normalizedPermissions = Set(permissions.map {
-            $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        })
-        if normalizedPermissions.contains(feature.entitlement) {
-            return true
-        }
-
-        let formalPlans: Set<String> = ["pro", "professional", "team", "enterprise", "internal"]
-        let planBundleEntitlements: Set<String> = ["pro_features", "team_features"]
-        let carriesOnlyPlanBundle = normalizedPermissions.isEmpty
-            || normalizedPermissions.isSubset(of: planBundleEntitlements)
-
-        // Older and plan-only signed records carry the version without expanded feature keys.
-        return formalPlans.contains(normalizedPlan) && carriesOnlyPlanBundle
+        // Stacio ships fully unlocked; any persisted or built-in state enables every feature.
+        true
     }
 }
