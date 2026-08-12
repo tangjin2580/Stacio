@@ -1,7 +1,7 @@
 import AppKit
 import CoreFoundation
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 struct FileTransferDocumentIdentity: Equatable, Sendable {
     let documentID: String

@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum SSHConnectionCoordinatorError: Error, Equatable {
     case missingPasswordSecret

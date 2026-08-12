@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 import UniformTypeIdentifiers
 
 public enum SessionImportSourceType: String, Sendable {

@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum HostKeyConfirmationReason: Equatable {
     case unknown

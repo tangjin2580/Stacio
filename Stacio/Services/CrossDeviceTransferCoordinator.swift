@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum CrossDeviceTransferOperation: Equatable, Sendable {
     case copy

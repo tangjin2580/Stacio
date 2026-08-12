@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public protocol CredentialCenterManaging {
     func listCredentials() throws -> [CredentialRecord]

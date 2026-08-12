@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 struct BLEConsoleScannerRowModel: Equatable, Sendable {
     let device: BLEConsoleDiscoveredDevice

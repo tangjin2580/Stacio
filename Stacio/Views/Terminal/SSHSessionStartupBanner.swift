@@ -1,4 +1,4 @@
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct SSHSessionStartupBanner {
     public let context: TunnelLiveSessionContext

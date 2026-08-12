@@ -1,4 +1,4 @@
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 extension SshAuthSecret: CustomStringConvertible {
     public var description: String {

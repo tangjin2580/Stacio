@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum RemoteEditCacheError: Error, Equatable {
     case invalidCacheRoot

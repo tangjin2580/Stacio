@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct AppKitBastionHostVendorSelector: BastionHostVendorSelecting {
     static let selectableVendors: [BastionHostVendor] = [.topsec]

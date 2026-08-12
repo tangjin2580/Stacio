@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 private struct RemoteSSHUncheckedSendable<Value>: @unchecked Sendable {
     let value: Value

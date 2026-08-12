@@ -1,4 +1,4 @@
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public protocol ImportReportListing {
     func listImportReports(limit: UInt32) throws -> [ImportReport]
