@@ -133,8 +133,7 @@ final class StacioMenuBuilderTests: XCTestCase {
         XCTAssertEqual(update.keyEquivalent, "")
         XCTAssertEqual(update.action, #selector(AppDelegate.showUpdateCheckWindow(_:)))
 
-        let license = try XCTUnwrap(helpMenu.item(withTitle: "License"))
-        XCTAssertEqual(license.keyEquivalent, "")
-        XCTAssertEqual(license.action, #selector(AppDelegate.showLicenseWindow(_:)))
+        // Built-in default activation: the License menu item is intentionally removed.
+        XCTAssertNil(helpMenu.item(withTitle: "License"))
     }
 }
