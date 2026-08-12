@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 private struct WorkbenchUncheckedSendable<Value>: @unchecked Sendable {
     let value: Value

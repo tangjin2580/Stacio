@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 import StacioAgentBridge
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public typealias AIConversationHistoryItemDraft = AiConversationHistoryItemDraft
 public typealias AIConversationHistoryItemRecord = AiConversationHistoryItemRecord

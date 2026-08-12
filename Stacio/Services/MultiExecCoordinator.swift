@@ -1,6 +1,6 @@
 import AppKit
 import SQLite3
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public struct MultiExecPromptRequest: Equatable {
     public let input: String

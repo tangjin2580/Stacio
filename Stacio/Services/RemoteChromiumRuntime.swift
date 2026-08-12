@@ -1,5 +1,5 @@
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public enum RemoteChromiumRuntimeError: Error, Equatable, LocalizedError {
     case browserUnavailable

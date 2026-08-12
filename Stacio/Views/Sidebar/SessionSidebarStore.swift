@@ -1,5 +1,5 @@
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public protocol SessionSidebarStoring {
     func createFolder(parentID: String?, name: String) throws -> SessionFolder

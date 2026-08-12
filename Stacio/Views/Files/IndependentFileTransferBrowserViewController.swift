@@ -1,5 +1,5 @@
 import AppKit
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 public enum FileTransferWorkspaceLayoutMode: String, Equatable {
     case columns

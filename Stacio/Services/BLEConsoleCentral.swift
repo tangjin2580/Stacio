@@ -1,6 +1,6 @@
 import CoreBluetooth
 import Foundation
-import StacioCoreBindings
+@preconcurrency import StacioCoreBindings
 
 enum BLEConsoleCentralState: Equatable, Sendable {
     case unknown
