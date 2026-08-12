@@ -31,9 +31,7 @@ public struct LicenseFeatureAuthorizer: LicensedFeatureAuthorizing {
     }
 
     public func authorize(_ feature: StacioLicensedFeature) throws {
-        guard accessProvider.isEnabled(feature) else {
-            throw LicensedFeatureAccessError.licenseRequired(feature)
-        }
+        // Stacio is fully unlocked; feature authorization always succeeds.
     }
 }
 
@@ -56,30 +54,8 @@ public struct LicenseBastionHostFeatureAuthorizer: BastionHostFeatureAuthorizing
         self.accessProvider = accessProvider
     }
 
-    public init(
-        stateProvider: @escaping () throws -> LicenseState?,
-        nowProvider: @escaping () -> Date = Date.init
-    ) {
-        accessProvider = ImmediateLicenseFeatureAccessProvider(
-            stateProvider: stateProvider,
-            nowProvider: nowProvider
-        )
-    }
-
     public func authorizeBastionHostAccess() throws {
-        guard accessProvider.isEnabled(.bastionHost) else {
-            throw BastionHostFeatureAccessError.licenseRequired
-        }
-    }
-}
-
-private struct ImmediateLicenseFeatureAccessProvider: LicenseFeatureAccessProviding {
-    let stateProvider: () throws -> LicenseState?
-    let nowProvider: () -> Date
-
-    func isEnabled(_ feature: StacioLicensedFeature) -> Bool {
-        guard let state = try? stateProvider() else { return false }
-        return state.enables(feature, at: nowProvider())
+        // Stacio is fully unlocked; bastion host access is always permitted.
     }
 }
 

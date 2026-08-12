@@ -484,15 +484,6 @@ if [[ "$ALLOW_INCOMPLETE_PRODUCT_OPS_CONFIG" != "1" ]]; then
   [[ -n "${PRODUCT_OPS_API_BASE_URL//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_PRODUCT_OPS_API_BASE_URL")
   [[ -n "${FEEDBACK_PRODUCT_API_KEY//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_FEEDBACK_PRODUCT_API_KEY")
   [[ -n "${SPARKLE_PUBLIC_ED_KEY//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_SPARKLE_PUBLIC_ED_KEY")
-  [[ -n "${LICENSE_PUBLIC_ED25519_KEY//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_LICENSE_PUBLIC_ED25519_KEY")
-  [[ -n "${ONLINE_LICENSE_SIGNATURE_KEY_ID//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_ONLINE_LICENSE_SIGNATURE_KEY_ID")
-  [[ -n "${OFFLINE_LICENSE_PUBLIC_KEY//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_OFFLINE_LICENSE_PUBLIC_KEY")
-  [[ -n "${OFFLINE_LICENSE_EXCHANGE_URL//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_OFFLINE_LICENSE_EXCHANGE_URL")
-  [[ -n "${OFFLINE_EXCHANGE_PUBLIC_KEY//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_OFFLINE_EXCHANGE_PUBLIC_KEY")
-  [[ -n "${OFFLINE_REQUEST_KEY_ID//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_OFFLINE_REQUEST_KEY_ID")
-  [[ -n "${OFFLINE_LICENSE_SIGNATURE_KEY_ID//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_OFFLINE_SIGNATURE_KEY_ID")
-  [[ -n "${LICENSE_STORAGE_CONTRACT_ID//[[:space:]]/}" ]] || missing_product_ops_config+=("STACIO_LICENSE_STORAGE_CONTRACT_ID")
-  [[ "$LICENSE_STORAGE_SCHEMA_VERSION" =~ ^[1-9][0-9]*$ ]] || missing_product_ops_config+=("STACIO_LICENSE_STORAGE_SCHEMA_VERSION")
   if (( ${#missing_product_ops_config[@]} > 0 )); then
     echo "Required Product Ops packaging configuration is missing:" >&2
     printf '  %s\n' "${missing_product_ops_config[@]}" >&2
@@ -500,9 +491,6 @@ if [[ "$ALLOW_INCOMPLETE_PRODUCT_OPS_CONFIG" != "1" ]]; then
     exit 1
   fi
   validate_ed25519_public_key "STACIO_SPARKLE_PUBLIC_ED_KEY" "$SPARKLE_PUBLIC_ED_KEY" sparkle
-  validate_ed25519_public_key "STACIO_LICENSE_PUBLIC_ED25519_KEY" "$LICENSE_PUBLIC_ED25519_KEY" license
-  validate_ed25519_public_key "STACIO_OFFLINE_LICENSE_PUBLIC_KEY" "$OFFLINE_LICENSE_PUBLIC_KEY" license
-  validate_x25519_public_key "STACIO_OFFLINE_EXCHANGE_PUBLIC_KEY" "$OFFLINE_EXCHANGE_PUBLIC_KEY"
 fi
 
 if [[ "${STACIO_SKIP_BUILD:-0}" != "1" ]]; then
@@ -925,10 +913,7 @@ codesign "${CODESIGN_ARGS[@]}" --sign "$CODESIGN_IDENTITY" "$HELPERS_DIR/$CLI_HE
 codesign "${CODESIGN_ARGS[@]}" --sign "$CODESIGN_IDENTITY" "$ADAPTERS_DIR/vnc"
 codesign "${CODESIGN_APP_ARGS[@]}" --sign "$CODESIGN_IDENTITY" "$APP_DIR"
 
-if [[ "$ALLOW_INCOMPLETE_PRODUCT_OPS_CONFIG" == "1" ]]; then
-  echo "Skipped License package verification by explicit local-smoke mode."
-else
-  "$ROOT_DIR/scripts/verify-license-package.sh" "$APP_DIR" "$LICENSE_TRUST_ANCHORS_PATH"
-fi
+# License enforcement has been removed from Stacio; license package verification is no longer performed.
+echo "Skipped License package verification (license enforcement removed)."
 
 echo "Packaged $APP_DIR"

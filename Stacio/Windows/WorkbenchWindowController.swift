@@ -255,7 +255,6 @@ public final class WorkbenchWindowController: NSWindowController, NSWindowDelega
     private var remoteSessionStarter: RemoteSSHSessionStarting?
     private var telnetSessionStarter: TelnetSessionStarting?
     private var systemAppearanceObserver: NSObjectProtocol?
-    private var licenseAuthorizationObserver: NSObjectProtocol?
     private let licensedFeatureMenuDelegate = WorkbenchLicensedFeatureMenuDelegate()
     private var serialSessionStarter: SerialSessionStarting?
     private var consoleSessionStarter: ConsoleSessionStarting?
@@ -467,15 +466,6 @@ public final class WorkbenchWindowController: NSWindowController, NSWindowDelega
         self.frameAutosaveName = frameAutosaveName
         super.init(window: nil)
         licensedFeatureMenuDelegate.controller = self
-        licenseAuthorizationObserver = NotificationCenter.default.addObserver(
-            forName: .stacioLicenseAuthorizationDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.refreshToolbarItemAvailability()
-            }
-        }
         workspaceViewController.onRequestNewSession = { [weak self] in
             self?.performNewSessionFromToolbar(nil)
         }
@@ -509,9 +499,6 @@ public final class WorkbenchWindowController: NSWindowController, NSWindowDelega
         }
         if let systemAppearanceObserver {
             DistributedNotificationCenter.default().removeObserver(systemAppearanceObserver)
-        }
-        if let licenseAuthorizationObserver {
-            NotificationCenter.default.removeObserver(licenseAuthorizationObserver)
         }
     }
 

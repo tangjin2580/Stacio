@@ -253,12 +253,6 @@ public struct StacioMenuBuilder {
             action: #selector(AppDelegate.showUpdateCheckWindow(_:)),
             key: ""
         ))
-        submenu.addItem(.separator())
-        submenu.addItem(menuItem(
-            title: L10n.Menu.license,
-            action: #selector(AppDelegate.showLicenseWindow(_:)),
-            key: ""
-        ))
         item.submenu = submenu
         return item
     }

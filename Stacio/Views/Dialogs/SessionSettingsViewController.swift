@@ -471,7 +471,6 @@ final class SessionSettingsViewController: NSViewController, NSTableViewDataSour
     private let bleConsoleScannerPresenter: BLEConsoleScannerPresenting
     private let licenseAccess: any LicenseFeatureAccessProviding
     private let selectableProtocols: [SessionSettingsProtocol]
-    private var licenseAuthorizationObserver: NSObjectProtocol?
     private weak var testingSaveButton: NSButton?
     private var selectedProtocol: SessionSettingsProtocol = .ssh
     private var initialSerialAdvancedSelection: SerialAdvancedSelection?
@@ -540,26 +539,11 @@ final class SessionSettingsViewController: NSViewController, NSTableViewDataSour
             consoleConfig = try? CoreBridge.parseConsoleSessionConfig(json: existingSerialConfigJSON)
         }
         super.init(nibName: nil, bundle: nil)
-        licenseAuthorizationObserver = NotificationCenter.default.addObserver(
-            forName: .stacioLicenseAuthorizationDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.refreshProxyJumpModeFields()
-            }
-        }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         nil
-    }
-
-    deinit {
-        if let licenseAuthorizationObserver {
-            NotificationCenter.default.removeObserver(licenseAuthorizationObserver)
-        }
     }
 
     override func viewDidAppear() {

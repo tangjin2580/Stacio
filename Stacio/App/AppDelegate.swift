@@ -1500,37 +1500,18 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
     private let sparkleUpdateChecker: SparkleUpdateChecking
     private let installedUpdateReleaseNotesStore: InstalledUpdateReleaseNotesStore
     private let installedUpdateReleaseNotesPresenter: InstalledUpdateReleaseNotesPresenting
-    private let licenseRevalidator: LicenseRevalidating?
-    private let licenseNetworkMonitor: LicenseNetworkMonitoring?
     private let appLog: StacioLogWriting?
     private let diagnosticLogRecorder: FeedbackDiagnosticLogRecording
     private let licenseAccess: any LicenseFeatureAccessProviding
-    private let licenseStateProvider: () -> LicenseState
-    private let shouldShowFreePlanNotice: Bool
-    private let hasValidLicense: @MainActor () -> Bool
-    private let freePlanNoticeWindowControllerFactory: @MainActor () -> FreePlanNoticeWindowController
-    private let loadPersistedLicenseForFreePlanNotice: Bool
     private var workbenchWindowController: WorkbenchWindowShowing?
     private var settingsWindowController: AppSettingsWindowController?
     private var feedbackWindowController: FeedbackWindowController?
     private var updatePromptWindowController: UpdatePromptWindowController?
-    private var licenseWindowController: LicenseWindowController?
-    private var freePlanNoticeWindowController: FreePlanNoticeWindowController?
     private var agentBridgeServer: AgentBridgeServer?
-    private var licenseRevalidationTask: Task<Void, Never>?
-    private var licenseRevalidationTimer: Timer?
-    private var licenseNetworkMonitoringStarted = false
-    private var licenseAuthorizationObserver: NSObjectProtocol?
-    private var freePlanNoticeEligibilityTask: Task<Void, Never>?
-    private var didEvaluateFreePlanNotice = false
 
     public override init() {
         let updateController = SparkleUpdateController.shared
-        let licenseStore = LicenseKeychainStore()
-        let licenseService = LicenseService(store: licenseStore)
-        let licenseSnapshot = LicenseAuthorizationSnapshot.shared
         let featureAccess = LocalLicenseFeatureAccessProvider()
-        let productOpsConfiguration = ProductOpsConfigurationStore().load()
         workbenchWindowControllerFactory = {
             WorkbenchWindowController(
                 workspaceViewController: WorkspaceViewController(),
@@ -1543,12 +1524,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
             return FeedbackWindowController(
                 configuration: configuration,
                 contextProvider: {
-                    FeedbackDiagnosticContext.current(
-                        configuration: configuration,
-                        licenseStatusProvider: {
-                            licenseSnapshot.currentState()?.status ?? .inactive
-                        }
-                    )
+                    FeedbackDiagnosticContext.current(configuration: configuration)
                 }
             )
         }
@@ -1556,30 +1532,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         sparkleUpdateChecker = updateController
         installedUpdateReleaseNotesStore = InstalledUpdateReleaseNotesStore()
         installedUpdateReleaseNotesPresenter = AppKitInstalledUpdateReleaseNotesPresenter()
-        licenseRevalidator = LicenseRevalidationCoordinator(
-            store: licenseStore,
-            service: licenseService,
-            onlineValidator: LicenseOnlineValidationService(configuration: productOpsConfiguration),
-            offlineStatusRefresher: OfflineLicenseStatusService(configuration: productOpsConfiguration),
-            contextProvider: {
-                LicenseRevalidationContext(
-                    appVersion: StacioAppMetadata.displayVersion,
-                    buildNumber: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "dev",
-                    anonymousDeviceID: AnonymousDeviceIdentifierStore.shared.deviceID()
-                )
-            }
-        )
-        licenseNetworkMonitor = NWPathLicenseNetworkMonitor()
         appLog = StacioLogStore.shared
         diagnosticLogRecorder = FeedbackDiagnosticLogStore.shared
         licenseAccess = featureAccess
-        licenseStateProvider = { licenseSnapshot.currentState() ?? LicenseState() }
-        shouldShowFreePlanNotice = true
-        hasValidLicense = { true }
-        freePlanNoticeWindowControllerFactory = { FreePlanNoticeWindowController() }
-        loadPersistedLicenseForFreePlanNotice = true
         super.init()
-        observeLicenseAuthorizationSnapshot()
     }
 
     convenience init(factory: @escaping () -> WorkbenchWindowShowing) {
@@ -1609,18 +1565,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         sparkleUpdateChecker: SparkleUpdateChecking,
         installedUpdateReleaseNotesStore: InstalledUpdateReleaseNotesStore = InstalledUpdateReleaseNotesStore(),
         installedUpdateReleaseNotesPresenter: InstalledUpdateReleaseNotesPresenting? = nil,
-        licenseRevalidator: LicenseRevalidating? = nil,
-        licenseNetworkMonitor: LicenseNetworkMonitoring? = nil,
-        licenseStateProvider: @escaping () -> LicenseState = { LicenseState() },
         feedbackWindowControllerFactory: (() -> FeedbackWindowController)? = nil,
         appLog: StacioLogWriting? = nil,
-        diagnosticLogRecorder: FeedbackDiagnosticLogRecording = FeedbackDiagnosticLogStore.shared,
-        shouldShowFreePlanNotice: Bool = false,
-        hasValidLicense: @escaping @MainActor () -> Bool = { true },
-        freePlanNoticeWindowControllerFactory: @escaping @MainActor () -> FreePlanNoticeWindowController = {
-            FreePlanNoticeWindowController()
-        },
-        loadPersistedLicenseForFreePlanNotice: Bool = false
+        diagnosticLogRecorder: FeedbackDiagnosticLogRecording = FeedbackDiagnosticLogStore.shared
     ) {
         workbenchWindowControllerFactory = factory
         self.feedbackWindowControllerFactory = feedbackWindowControllerFactory ?? {
@@ -1628,10 +1575,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
             return FeedbackWindowController(
                 configuration: configuration,
                 contextProvider: {
-                    FeedbackDiagnosticContext.current(
-                        configuration: configuration,
-                        licenseStatusProvider: { licenseStateProvider().status }
-                    )
+                    FeedbackDiagnosticContext.current(configuration: configuration)
                 }
             )
         }
@@ -1640,18 +1584,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         self.installedUpdateReleaseNotesStore = installedUpdateReleaseNotesStore
         self.installedUpdateReleaseNotesPresenter = installedUpdateReleaseNotesPresenter
             ?? AppKitInstalledUpdateReleaseNotesPresenter()
-        self.licenseRevalidator = licenseRevalidator
-        self.licenseNetworkMonitor = licenseNetworkMonitor
-        self.licenseStateProvider = licenseStateProvider
         self.appLog = appLog
         self.diagnosticLogRecorder = diagnosticLogRecorder
-        self.shouldShowFreePlanNotice = shouldShowFreePlanNotice
-        self.hasValidLicense = hasValidLicense
-        self.freePlanNoticeWindowControllerFactory = freePlanNoticeWindowControllerFactory
-        self.loadPersistedLicenseForFreePlanNotice = loadPersistedLicenseForFreePlanNotice
-        licenseAccess = LocalLicenseFeatureAccessProvider(
-            stateProvider: { licenseStateProvider() }
-        )
+        licenseAccess = LocalLicenseFeatureAccessProvider()
         super.init()
     }
 
@@ -1694,22 +1629,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         factory: @escaping () -> WorkbenchWindowShowing,
         runningTunnelTerminationConfirmation: RunningTunnelTerminationConfirming,
         appLog: StacioLogWriting? = nil,
-        diagnosticLogRecorder: FeedbackDiagnosticLogRecording = FeedbackDiagnosticLogStore.shared,
-        shouldShowFreePlanNotice: Bool = false,
-        hasValidLicense: @escaping @MainActor () -> Bool = { true },
-        freePlanNoticeWindowControllerFactory: @escaping @MainActor () -> FreePlanNoticeWindowController = {
-            FreePlanNoticeWindowController()
-        }
+        diagnosticLogRecorder: FeedbackDiagnosticLogRecording = FeedbackDiagnosticLogStore.shared
     ) {
         self.init(
             factory: factory,
             runningTunnelTerminationConfirmation: runningTunnelTerminationConfirmation,
             sparkleUpdateChecker: SparkleUpdateController(),
             appLog: appLog,
-            diagnosticLogRecorder: diagnosticLogRecorder,
-            shouldShowFreePlanNotice: shouldShowFreePlanNotice,
-            hasValidLicense: hasValidLicense,
-            freePlanNoticeWindowControllerFactory: freePlanNoticeWindowControllerFactory
+            diagnosticLogRecorder: diagnosticLogRecorder
         )
     }
 
@@ -1743,147 +1670,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         workbenchWindowController = controller
         startAgentBridgeServerIfNeeded()
         NSApplication.shared.activate(ignoringOtherApps: true)
-        showFreePlanNoticeIfNeeded()
         scheduleWorkbenchVisibilityRepair()
         presentInstalledUpdateReleaseNotesIfNeeded()
-        startLicenseRevalidation()
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
         TransferCompletionNotificationPresenter.dismissAllForApplicationTermination()
-        licenseNetworkMonitor?.cancel()
-        licenseNetworkMonitoringStarted = false
-        licenseRevalidationTask?.cancel()
-        licenseRevalidationTask = nil
-        licenseRevalidationTimer?.invalidate()
-        licenseRevalidationTimer = nil
-        freePlanNoticeEligibilityTask?.cancel()
-        freePlanNoticeEligibilityTask = nil
-        if let licenseAuthorizationObserver {
-            NotificationCenter.default.removeObserver(licenseAuthorizationObserver)
-            self.licenseAuthorizationObserver = nil
-        }
     }
 
-    private func observeLicenseAuthorizationSnapshot() {
-        licenseAuthorizationObserver = NotificationCenter.default.addObserver(
-            forName: .stacioLicenseAuthorizationDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard notification.object is LicenseAuthorizationSnapshot else { return }
-            MainActor.assumeIsolated {
-                self?.startLicenseRevalidation()
-            }
-        }
-    }
-
-    private func startLicenseRevalidation() {
-        guard licenseRevalidator != nil else { return }
-        scheduleLicenseRenewalTimer()
-        guard licenseStateProvider().expiresAt != nil else { return }
-        startLicenseNetworkMonitoringIfNeeded()
-        scheduleLicenseRevalidation(afterNetworkRestore: false)
-    }
-
-    private func startLicenseNetworkMonitoringIfNeeded() {
-        guard licenseNetworkMonitoringStarted == false else { return }
-        licenseNetworkMonitoringStarted = true
-        let onNetworkRestored = { [weak self] in
-            _ = Task { @MainActor in
-                self?.scheduleLicenseRevalidation(afterNetworkRestore: true)
-            }
-        }
-        if let statusMonitor = licenseNetworkMonitor as? LicenseNetworkStatusMonitoring {
-            statusMonitor.start(
-                onNetworkRestored: onNetworkRestored,
-                onNetworkUnavailable: {}
-            )
-        } else {
-            licenseNetworkMonitor?.start(onNetworkRestored: onNetworkRestored)
-        }
-    }
-
-    private func scheduleLicenseRevalidation(afterNetworkRestore: Bool) {
-        guard let milestone = pendingLicenseSyncMilestone() else { return }
-        licenseRevalidationTask?.cancel()
-        licenseRevalidationTask = Task { @MainActor [weak self] in
-            guard let self, let licenseRevalidator else { return }
-            do {
-                if afterNetworkRestore {
-                    let outcome = try await licenseRevalidator.revalidateAfterNetworkRestore()
-                    self.recordLicenseSyncMilestoneIfRefreshed(milestone, outcome: outcome)
-                } else {
-                    let outcome = try await licenseRevalidator.revalidateOnLaunch()
-                    self.recordLicenseSyncMilestoneIfRefreshed(milestone, outcome: outcome)
-                }
-            } catch is CancellationError {
-                return
-            } catch {
-                // LicenseService preserves the last verified state for explicit offline failures.
-            }
-        }
-    }
-
-    private func scheduleLicenseRenewalTimer() {
-        guard licenseRevalidationTimer == nil else { return }
-        licenseRevalidationTimer = Timer.scheduledTimer(withTimeInterval: 6 * 60 * 60, repeats: true) {
-            [weak self] _ in
-            Task { @MainActor in
-                guard let self else { return }
-                guard self.licenseStateProvider().expiresAt != nil else { return }
-                self.startLicenseNetworkMonitoringIfNeeded()
-                self.scheduleLicenseRevalidation(afterNetworkRestore: false)
-            }
-        }
-    }
-
-    private func pendingLicenseSyncMilestone(now: Date = Date()) -> String? {
-        let state = licenseStateProvider()
-        guard let expiresAt = state.expiresAt else { return nil }
-        let remainingDays = Int(ceil(expiresAt.timeIntervalSince(now) / 86_400))
-        let threshold: Int
-        if remainingDays <= 0 {
-            threshold = 0
-        } else if remainingDays <= 1 {
-            threshold = 1
-        } else if remainingDays <= 3 {
-            threshold = 3
-        } else if remainingDays <= 15 {
-            threshold = 15
-        } else if remainingDays <= 30 {
-            threshold = 30
-        } else {
-            return nil
-        }
-        let milestone = "\(Int(expiresAt.timeIntervalSince1970)):\(threshold)"
-        let key = "Stacio.License.lastSilentSyncMilestone"
-        return UserDefaults.standard.string(forKey: key) == milestone ? nil : milestone
-    }
-
-    private func recordLicenseSyncMilestoneIfRefreshed(
-        _ milestone: String,
-        outcome: LicenseRevalidationOutcome
-    ) {
-        guard case .refreshed = outcome else { return }
-        UserDefaults.standard.set(milestone, forKey: "Stacio.License.lastSilentSyncMilestone")
-    }
-
-    private func scheduleLicenseNetworkUnavailable() {
-        licenseRevalidationTask?.cancel()
-        licenseRevalidationTask = Task { @MainActor [weak self] in
-            guard let self,
-                  let handler = licenseRevalidator as? LicenseNetworkUnavailableHandling
-            else { return }
-            do {
-                _ = try await handler.markNetworkUnavailable()
-            } catch is CancellationError {
-                return
-            } catch {
-                // LicenseService keeps terminal states and stores explicit network-unavailable state when possible.
-            }
-        }
-    }
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
@@ -1986,71 +1780,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         installedUpdateReleaseNotesStore.markPresented()
     }
 
-    func showFreePlanNoticeIfNeededForTesting() {
-        showFreePlanNoticeIfNeeded()
-    }
-
-    private func showFreePlanNoticeIfNeeded() {
-        guard shouldShowFreePlanNotice,
-              didEvaluateFreePlanNotice == false,
-              freePlanNoticeEligibilityTask == nil
-        else {
-            return
-        }
-
-        if loadPersistedLicenseForFreePlanNotice {
-            freePlanNoticeEligibilityTask = Task { [weak self] in
-                let result = await Task.detached(priority: .utility) {
-                    do {
-                        return (state: try LicenseKeychainStore().load(), didLoad: true)
-                    } catch {
-                        return (state: Optional<LicenseState>.none, didLoad: false)
-                    }
-                }.value
-                guard let self, Task.isCancelled == false else { return }
-                freePlanNoticeEligibilityTask = nil
-                didEvaluateFreePlanNotice = true
-                // A transient vault read failure must never be presented as lost authorization.
-                guard result.didLoad,
-                      Self.hasProfessionalAuthorization(result.state) == false
-                else {
-                    return
-                }
-                presentFreePlanNotice()
-            }
-            return
-        }
-
-        didEvaluateFreePlanNotice = true
-        guard hasValidLicense() == false else { return }
-        presentFreePlanNotice()
-    }
-
-    private nonisolated static func hasProfessionalAuthorization(_ state: LicenseState?) -> Bool {
-        guard let state else { return false }
-        return StacioLicensedFeature.allCases.contains { state.enables($0) }
-    }
-
-    private func presentFreePlanNotice() {
-        guard freePlanNoticeWindowController?.window?.isVisible != true else { return }
-        freePlanNoticeWindowController = freePlanNoticeWindowControllerFactory()
-        freePlanNoticeWindowController?.showWindow(self)
-        freePlanNoticeWindowController?.window?.makeKeyAndOrderFront(self)
-    }
-
-    @objc
-    public func showLicenseWindow(_ sender: Any?) {
-        if licenseWindowController?.window?.isVisible != true {
-            licenseWindowController = LicenseWindowController(
-                configuration: ProductOpsConfigurationStore().load(),
-                persistedStateProvider: {
-                    LicenseAuthorizationSnapshot.shared.currentState() ?? LicenseState()
-                }
-            )
-        }
-        licenseWindowController?.showWindow(sender)
-        licenseWindowController?.window?.makeKeyAndOrderFront(sender)
-    }
 
     @objc
     public func createSessionFromMenu(_ sender: Any?) {
