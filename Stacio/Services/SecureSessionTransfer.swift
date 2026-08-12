@@ -3,7 +3,7 @@ import CommonCrypto
 import CryptoKit
 import Foundation
 import Security
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum SecureSessionTransferError: Error, Equatable, LocalizedError {
     case emptyPassphrase

@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 enum SessionSettingsProtocol: Int, CaseIterable, Equatable, Hashable {
     case ssh

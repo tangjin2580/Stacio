@@ -1,6 +1,6 @@
 import AppKit
 import StacioAgentBridge
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 private struct InspectorUncheckedSendable<Value>: @unchecked Sendable {
     let value: Value

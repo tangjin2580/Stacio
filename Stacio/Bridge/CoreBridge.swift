@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public extension RemoteFileEntry {
     init(kind: RemoteFileKind, path: String, size: UInt64, linkTarget: String?) {

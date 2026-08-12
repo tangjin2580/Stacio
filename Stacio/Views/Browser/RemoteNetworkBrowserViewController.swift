@@ -1,7 +1,7 @@
 import AppKit
 import Darwin
 import Network
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 private struct RemoteBrowserUncheckedSendable<Value>: @unchecked Sendable {
     let value: Value

@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct FileWorkspaceProperties: Equatable, Sendable {
     public let name: String

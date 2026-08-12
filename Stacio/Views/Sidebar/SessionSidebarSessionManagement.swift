@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 @MainActor
 public protocol SessionSidebarSessionEditing {

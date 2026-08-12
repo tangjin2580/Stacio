@@ -1,6 +1,6 @@
 import Foundation
 import StacioAgentBridge
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 @MainActor
 public protocol AgentTerminalTarget: AnyObject {

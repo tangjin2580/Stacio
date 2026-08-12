@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct DeviceMemoryDisplayUsage: Equatable {
     public let usedBytes: UInt64

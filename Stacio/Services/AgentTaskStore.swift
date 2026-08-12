@@ -1,6 +1,6 @@
 import Foundation
 import StacioAgentBridge
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public protocol AgentTaskRecording {
     @discardableResult

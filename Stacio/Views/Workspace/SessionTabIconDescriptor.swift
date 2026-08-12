@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct SessionTabIconDescriptor: Equatable {
     public let identifier: String

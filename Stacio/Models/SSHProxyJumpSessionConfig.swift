@@ -1,5 +1,5 @@
 import Foundation
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public enum SSHProxyJumpConfigError: Error, Equatable {
     case referencedSessionNotFound(String)

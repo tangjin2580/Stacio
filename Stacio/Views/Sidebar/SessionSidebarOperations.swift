@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 import UniformTypeIdentifiers
 
 public struct SessionSidebarMoveDestination: Equatable {

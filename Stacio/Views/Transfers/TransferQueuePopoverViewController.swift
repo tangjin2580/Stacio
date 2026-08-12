@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import StacioCoreBindings
+import StacioCoreBindings
 
 public struct TransferQueuePopoverRowPresentation: Equatable {
     public let jobID: String
