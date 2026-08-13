@@ -130,7 +130,8 @@ public final class FileWorkspacePDFViewController: NSViewController {
             object: pdfView,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.updatePageLabel() }
+            guard let self else { return }
+            Task { @MainActor in self.updatePageLabel() }
         }
         updatePageLabel()
     }
