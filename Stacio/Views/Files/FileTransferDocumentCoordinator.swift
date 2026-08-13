@@ -293,12 +293,12 @@ struct FileTransferTextDocument: Equatable, Sendable {
         let hasLayout = scalars.contains { scalar in
             scalar == "\n" || scalar == "\r" || scalar == "\t" || scalar == "\u{0C}" || scalar == " "
         }
-        let asciiGraphicCount = scalars.count { (0x21...0x7E).contains($0.value) }
-        let cjkCount = scalars.count {
+        let asciiGraphicCount = scalars.filter { (0x21...0x7E).contains($0.value) }.count
+        let cjkCount = scalars.filter {
             (0x3400...0x4DBF).contains($0.value)
                 || (0x4E00...0x9FFF).contains($0.value)
                 || (0x20000...0x2FA1F).contains($0.value)
-        }
+        }.count
         switch encoding {
         case .gb18030:
             return hasLayout || asciiGraphicCount > 0 || cjkCount >= 4
