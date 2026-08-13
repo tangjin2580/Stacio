@@ -1,5 +1,5 @@
 import AppKit
-@preconcurrency import QuickLookUI
+import QuickLookUI
 
 public final class FileWorkspaceQuickLookCoordinator: NSResponder, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
     private var previewURLs: [URL] = []

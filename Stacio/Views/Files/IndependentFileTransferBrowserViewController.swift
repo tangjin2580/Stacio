@@ -422,6 +422,7 @@ private enum FileWorkspaceAtomicTransferCommitter {
                     terminalProgress = failedProgress(for: progress)
                 }
             }
+            let pendingCleanup = pendingCleanup
             DispatchQueue.main.async {
                 completion(terminalProgress)
                 if let pendingCleanup {
