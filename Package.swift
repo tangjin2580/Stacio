@@ -6,7 +6,6 @@ let stacioCoreLibraryDirectory = ProcessInfo.processInfo.environment["STACIO_COR
 
 let package = Package(
     name: "Stacio",
-    swiftLanguageVersions: [.v5],
     platforms: [
         .macOS(.v14)
     ],
@@ -97,5 +96,6 @@ let package = Package(
             dependencies: ["StacioAgentBridge"],
             path: "Tests/StacioAgentBridgeTests"
         )
-    ]
+    ],
+    swiftLanguageVersions: [.v5]
 )
