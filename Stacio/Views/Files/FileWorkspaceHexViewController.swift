@@ -305,8 +305,9 @@ public final class FileWorkspaceHexViewController: NSViewController {
             let result = Result {
                 try document.read(offset: range.lowerBound, length: UInt64(range.count))
             }
+            let strongSelf = self
             DispatchQueue.main.async {
-                guard let self, self.loadGeneration == generation else { return }
+                guard let self = strongSelf, self.loadGeneration == generation else { return }
                 switch result {
                 case .success(let data):
                     self.textView.string = FileWorkspaceHexFormatter.string(
@@ -341,8 +342,9 @@ public final class FileWorkspaceHexViewController: NSViewController {
         statusLabel.stringValue = "正在保存..."
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Result { try document.export(to: destination) }
+            let strongSelf = self
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self = strongSelf else { return }
                 switch result {
                 case .success:
                     self.updatePageControls()

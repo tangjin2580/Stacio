@@ -422,10 +422,10 @@ private enum FileWorkspaceAtomicTransferCommitter {
                     terminalProgress = failedProgress(for: progress)
                 }
             }
-            let pendingCleanup = pendingCleanup
+            let pendingCleanupSnapshot = pendingCleanup
             DispatchQueue.main.async {
                 completion(terminalProgress)
-                if let pendingCleanup {
+                if let pendingCleanup = pendingCleanupSnapshot {
                     cleanupFailure(pendingCleanup.request, pendingCleanup.description)
                 }
             }
